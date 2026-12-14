@@ -8,12 +8,14 @@
   <meta charset="UTF-8">
 
   <!-- This title appears in the browser tab. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Dashboard Tests</title>
 </head>
 
 <body>
   <h1>Dashboard Tests</h1>
-  <p>Reload this page to run the tests again.</p>
+  <p><a href="/">Return to the dashboard</a></p>
+  <p>These tests use simulated responses. Reload to run them again.</p>
 
   <!-- Each test will add a PASS or FAIL result to this list. -->
   <ul id="results"></ul>
@@ -162,9 +164,69 @@
           "Error message is incorrect."
         );
       });
+
+      const parking = { Id: "ParkingStation", Shortname: "Parking stations" };
+      const weather = { Id: "MeteoStation", Shortname: "Weather stations" };
+      function testView() {
+        return {
+          name: document.createElement("h2"), total: document.createElement("p"),
+          status: document.createElement("p"), refresh: document.createElement("button"),
+          raw: document.createElement("a")
+        };
+      }
+      function reply(dataset, count) {
+        return {ok: true, json: async () => ({dataset: dataset.Id, count})};
+      }
+
+      await test("Selecting a dataset requests and displays its count", async () => {
+        const view = testView();
+        const select = createCounter(view, async url => {
+          check(url === "/api/count?dataset=MeteoStation", "Wrong request");
+          return reply(weather, 413);
+        });
+        await select(weather);
+        check(view.name.textContent === "Weather stations", "Wrong dataset");
+        check(view.total.textContent === "413", "Wrong total");
+      });
+
+      await test("A count of zero is a valid result", async () => {
+        const view = testView();
+        await createCounter(view, async () => reply(parking, 0))(parking);
+        check(view.total.textContent === "0", "Zero missing");
+        check(!view.raw.hidden, "Result link missing");
+      });
+
+      await test("Service unavailable clears the old count and permits retry", async () => {
+        const view = testView();
+        view.total.textContent = "123";
+        await createCounter(view, async () => ({ok:false}))(parking);
+        check(view.total.textContent === "", "Stale count");
+        check(!view.refresh.disabled && view.refresh.textContent === "Try again", "Cannot retry");
+        check(view.status.textContent.includes("Could not"), "Missing error");
+      });
+
+      await test("Invalid counts and mismatched datasets are rejected", async () => {
+        for (const result of [reply(parking, -1), reply(parking, "12"), reply(weather, 4)]) {
+          const view = testView();
+          await createCounter(view, async () => result)(parking);
+          check(view.total.textContent === "" && view.raw.hidden, "Invalid result shown");
+        }
+      });
+
+      await test("A late response cannot overwrite a newer selection", async () => {
+        const view = testView();
+        let finish;
+        const select = createCounter(view, url => url.endsWith("ParkingStation")
+          ? new Promise(resolve => {finish = resolve;}) : reply(weather, 7));
+        const first = select(parking);
+        await select(weather);
+        finish(reply(parking, 10));
+        await first;
+        check(view.name.textContent === "Weather stations" && view.total.textContent === "7", "Stale result");
+      });
     }
 
-    // Start all three tests when this page opens.
+    // Run the tests on page load.
     // The await statements above run them one after another.
     runTests();
   </script>

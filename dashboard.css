@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; color: #172f42; background: #f5f8fa; font: 1rem/1.5 system-ui, sans-serif; }
+main { width: min(94%, 940px); margin: auto; padding: 1.5rem 0 3rem; }
+header, .brand, .actions { display: flex; align-items: center; gap: .8rem; }
+header { justify-content: space-between; padding-bottom: 1.2rem; border-bottom: 1px solid #d5e0e8; }
+.brand { font-weight: 650; }
+.brand svg { flex: none; }
+a { color: #09598a; text-underline-offset: .2em; white-space: nowrap; }
+h1 { margin: 2rem 0 .25rem; font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; letter-spacing: -.04em; }
+h2 { margin: 0 0 1rem; font-size: 1.1rem; }
+.intro, #message, #menu-status { margin-top: 0; color: #465e70; }
+.workspace, details { background: white; border: 1px solid #d4dfe8; border-radius: 1rem; overflow: hidden; }
+.workspace { display: grid; grid-template-columns: 2fr 3fr; margin-top: 1.7rem; }
+.picker, .result, details { padding: clamp(1.15rem, 4vw, 2rem); }
+.result { background: #e6f4f1; display: flex; flex-direction: column; justify-content: space-between; }
+button { min-height: 44px; padding: .7rem 1rem; font: inherit; font-weight: 550; background: #075f57; color: white; border: 1px solid transparent; border-radius: .55rem; cursor: pointer; }
+button:hover { background: #094d46; }
+button:disabled { opacity: .7; cursor: wait; }
+#choices { display: grid; gap: .6rem; }
+#choices button { text-align: left; background: white; color: #18384b; border-color: #bccdd6; }
+#choices button:hover { background: #f3f8fa; }
+#choices button[aria-pressed="true"] { border-color: #075f57; color: #075f57; background: #e6f4f1; box-shadow: inset 4px 0 #075f57; }
+#total { color: #005b50; font-size: clamp(2.6rem, 7vw, 4.25rem); letter-spacing: -.04em; font-weight: 650; margin: 0; line-height: 1.1; }
+#count-status { margin: .4rem 0 1.5rem; }
+.actions { flex-wrap: wrap; }
+details { margin-top: 1.2rem; padding-block: 1.1rem; }
+summary { font-weight: 600; cursor: pointer; }
+details .intro { margin-top: 1rem; }
+li { overflow-wrap: anywhere; }
+#message:empty, #menu-status:empty { display: none; }
+@media (max-width: 640px) {
+  .workspace { grid-template-columns: 1fr; }
+  header { font-size: .9rem; }
+  .brand { gap: .45rem; }
+  .result { min-height: 13rem; }
+}
