@@ -1,0 +1,25 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      STATISTICS_HOST: statistics
+    depends_on:
+      statistics:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  statistics:
+    build:
+      context: .
+      dockerfile: microservice/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5

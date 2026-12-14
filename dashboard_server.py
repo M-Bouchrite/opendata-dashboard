@@ -2,7 +2,7 @@
 
 import json
 import os
-from http.client import HTTPException
+from http.client import HTTPConnection, HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -21,16 +21,27 @@ FILES = {
 CATALOG = "https://tourism.api.opendatahub.com/v1/MetaData?pagesize=1000"
 
 
-def count_records(dataset):
-    """Count rows in this dataset, including rows with repeated station codes."""
-    if dataset not in DATASETS:
-        raise ValueError("Unsupported dataset")
-    url = f"https://mobility.api.opendatahub.com/v2/flat/{dataset}?limit=-1&select=scode"
-    with urlopen(url, timeout=30) as response:
-        payload = json.load(response)
-    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
-        raise ValueError("Expected a list of records")
-    return {"dataset": dataset, "count": len(payload["data"])}
+STATISTICS_HOST = os.getenv("STATISTICS_HOST", "127.0.0.1")
+STATISTICS_PORT = int(os.getenv("STATISTICS_PORT", "8000"))
+
+
+def request_count(dataset):
+    """Send only the selected identifier to the statistics service."""
+    connection = HTTPConnection(STATISTICS_HOST, STATISTICS_PORT, timeout=35)
+    try:
+        connection.request("POST", "/count", json.dumps({"dataset": dataset}),
+                           {"Content-Type": "application/json", "Accept": "application/json"})
+        response = connection.getresponse()
+        if response.status != 200 or response.headers.get_content_type() != "application/json":
+            raise ValueError("Statistics service did not return a JSON result")
+        result = json.load(response)
+    finally:
+        connection.close()
+    if not isinstance(result, dict) or result.get("dataset") != dataset:
+        raise ValueError("Unexpected dataset")
+    if type(result.get("count")) is not int or result["count"] < 0:
+        raise ValueError("Invalid count")
+    return result
 
 
 def catalog():
@@ -83,7 +94,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             return self.send_json(404, {"error": "Unknown endpoint"})
 
         try:
-            result = count_records(dataset)
+            result = request_count(dataset)
         except (OSError, ValueError, HTTPException):
             return self.send_json(502, {"error": "Could not load record count"})
         self.send_json(200, result)

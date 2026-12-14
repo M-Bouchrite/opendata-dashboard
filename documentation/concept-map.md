@@ -1,27 +1,33 @@
-# Open Data Hub Dashboard — Concept Map
+# Open Data Dashboard · Checkpoint 3
 
-## Main components
+The user selects one supported dataset and sees the total number of rows
+returned by Open Data Hub. The dashboard presents the result while the
+statistics service calculates it.
 
-- **Dataset Catalog** retrieves the list of available datasets from Open Data Hub.
-- **Dataset Statistics** gets or calculates the number of records in the selected dataset.
-- **Dashboard** displays the dataset list, lets the user choose a dataset, and shows its record count.
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant B as Browser
+    participant D as Dashboard container
+    participant S as Statistics container
+    participant O as Open Data Hub
+    U->>B: Select a dataset
+    B->>D: GET /api/count with dataset ID
+    D->>S: POST /count with JSON dataset ID
+    S->>O: GET all rows, station codes only
+    O-->>S: JSON records
+    S->>S: Count rows in memory
+    S-->>D: JSON dataset ID and count
+    D-->>B: Validated JSON result
+    B-->>U: Display dataset and count
+```
 
-## How they work together
+## Component boundaries
 
-1. The dashboard gets the list of available datasets from the catalog.
-2. The user selects a dataset from the list.
-3. The dashboard asks the statistics component for that dataset’s record count and displays the result.
-
-
-## Bounded contexts
-
-### Dataset Catalog
-Manages the list of datasets, their names and IDs.
-
-### Dataset Statistics
-Uses a dataset ID to get or calculate its record count.
-
-### Dashboard (presentation layer)
-Shows the dataset list and record count.
-Lets the user choose a dataset.
-Uses the two contexts above.
+1. **Catalog** provides the supported dataset IDs and labels. The expanded
+   catalog comes from the Open Data Hub Tourism metadata API.
+2. **Statistics** accepts an allowed ID and calls the Mobility API. Its only
+   input from the dashboard is the dataset ID. It uses no database.
+3. **Dashboard** sends the selection to the service, checks that the returned
+   dataset ID matches and displays the total. If the service fails, the user
+   can still browse the catalog and retry the count.
