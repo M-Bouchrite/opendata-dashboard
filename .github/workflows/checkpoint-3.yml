@@ -1,0 +1,42 @@
+name: Checkpoint 3 Docker test
+on:
+  push:
+    branches: [checkpoint-3-ready]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test the HTTP contract
+        run: python3 -B -m unittest discover -s tests -v
+      - name: Build both images and check live data through the dashboard
+        run: sh run-demo.sh
+      - name: Test service isolation and recovery
+        run: |
+          docker compose stop statistics
+          python3 - <<'PY'
+          import json
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+          base = 'http://127.0.0.1:8080'
+          assert len(json.load(urlopen(base + '/api/datasets', timeout=5))['Items']) == 3
+          try:
+              urlopen(base + '/api/count?dataset=ParkingStation', timeout=40)
+          except HTTPError as error:
+              assert error.code == 502 and 'count' not in json.load(error)
+          else:
+              raise AssertionError('Expected an unavailable-service error')
+          PY
+          docker compose up -d --wait
+          docker compose exec -T dashboard python -B - < tests/check_live.py
+      - name: Collect logs and stop the test containers
+        if: always()
+        run: |
+          docker compose logs --no-color
+          docker compose down
