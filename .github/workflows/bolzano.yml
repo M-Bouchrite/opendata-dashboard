@@ -1,0 +1,22 @@
+name: Bolzano parking
+on:
+  push:
+    branches: [bolzano-parking-api]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: Bolzano
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -B -m unittest discover -s microservice -v
+      - run: python3 -B microservice/performance.py
+      - run: docker compose up --build -d --wait
+      - run: curl --retry 5 --retry-connrefused --fail http://127.0.0.1:8080/health
+      - run: python3 check_live.py
+      - if: always()
+        run: docker compose logs && docker compose down

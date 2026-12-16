@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bolzano parking | Open Data Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="dashboard.js"></script>
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <span class="logo" aria-hidden="true">P</span>
+      <span>Open Data Dashboard</span>
+      <a href="/stations">View JSON</a>
+    </header>
+    <section aria-labelledby="heading">
+      <div class="summary">
+        <h1 id="heading">Bolzano parking</h1>
+        <p id="parking-count" role="status">Loading stations…</p>
+        <form id="search"><label for="name">Station name</label><br><input id="name" placeholder="Try Laurin"><button>Filter</button></form>
+        <div id="selection" hidden>
+          <label for="station">Locate a station</label>
+          <select id="station"></select>
+          <p id="coordinates" aria-live="polite"></p>
+          <a id="detail">Station JSON</a> · <a id="reading">Availability JSON</a>
+          <p id="free" role="status"></p>
+        </div>
+        <button id="parking-station" type="button">Refresh stations</button>
+      </div>
+      <figure id="box" hidden>
+        <figcaption>Bolzano bounding box</figcaption>
+        <div class="plot">
+          <span id="north"></span><span id="south"></span>
+          <span id="west"></span><span id="east"></span>
+          <div id="points" aria-hidden="true"></div>
+        </div>
+        <p class="note">Each dot represents a station record. Some share a location.</p>
+      </figure>
+    </section>
+    <details>
+      <summary>Open Data Hub catalog</summary>
+      <p id="message" role="status">Loading datasets…</p>
+      <ul id="datasets"></ul>
+    </details>
+  </main>
+</body>
+</html>
