@@ -1,6 +1,11 @@
-# Open Data Dashboard
+# Bolzano parking · Open Data Dashboard
 
 Mohammed Bouchrite · Coding Capstone · Free University of Bozen-Bolzano
+
+[Requirements review](documentation/audit.md) · [First lesson](documentation/walkthrough.md) · [Concept map](documentation/concept-map.md)
+
+**Start in the Bolzano folder.** The repository root launches the original Checkpoint 3 demo. This folder runs independently.
+
 
 The dashboard counts Open Data Hub parking station records inside a fixed
 rectangle around Bolzano. Choose a station to highlight its location and
@@ -58,6 +63,8 @@ source is updated.
 | [GET /health](http://127.0.0.1:8080/health) | Backend status without an external request |
 | [GET /stations](http://127.0.0.1:8080/stations) | Area, bounds, count and station records |
 | [GET /stations?name=Laurin](http://127.0.0.1:8080/stations?name=Laurin) | Case-insensitive name search inside the area |
+| GET /stations/{id} | One local record or 404 |
+| GET /stations/{id}/availability | Latest free spaces and measurement time, or null fields when absent |
 | [GET /parking-stations/count](http://127.0.0.1:8080/parking-stations/count) | Filtered record count using the Checkpoint 3 response format |
 
 The earlier paths `/api/parking-stations/count` and `/parking-count` also work.
@@ -83,3 +90,9 @@ median and 95th-percentile latency. This measures the local service without
 external network delays. No course latency target has been specified.
 
 See the [concept map](documentation/concept-map.md) for the request flow.
+
+## Live check
+
+With Docker running, open a second terminal in this folder and run `python3 check_live.py` with Python 3.11 or newer. This sends real requests through Nginx. Use the actual station ID from the list when testing manually. Click **Availability JSON** to see the timestamp. Clear the name field and click **Filter** to return to all stations.
+
+Data from [Open Data Hub Mobility](https://mobility.api.opendatahub.com/) · [ParkingStation dataset](https://databrowser.opendatahub.com/dataset/table/mobility/v2/flat/ParkingStation?language=en).

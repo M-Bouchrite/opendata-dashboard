@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="340" viewBox="0 0 720 340">
+<rect width="720" height="340" rx="18" fill="#f3f7fa"/>
+<rect x="132" y="60" width="400" height="220" fill="#d9f3ea" stroke="#007464" stroke-width="3"/>
+<path d="M332 60V280M132 170H532" stroke="#93b9b2" stroke-dasharray="4 6"/>
+<g font-family="sans-serif" font-size="16" fill="#17344d" text-anchor="middle">
+<text x="332" y="39">North · 46.53° N</text><text x="332" y="312">South · 46.45° N</text>
+<text x="66" y="160">West</text><text x="66" y="183">11.30° E</text><text x="607" y="160">East</text><text x="607" y="183">11.40° E</text>
+<g fill="#007464"><circle cx="332" cy="170" r="8"/><circle cx="532" cy="115" r="8"/></g>
+<circle cx="612" cy="225" r="8" fill="#bc4723"/>
+<g font-weight="bold"><text x="332" y="150">A · Inside</text><text x="461" y="120">B · On edge</text><text x="612" y="258">C · Outside</text></g></g></svg>
